@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Amigo secreto</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M8 9h16l-3 18H11z' fill='%23ffc83d'/><path d='M10 5h12v4H10z' fill='%23ff6b5e'/></svg>">
+<style>
+:root{
+  --noche:#10243a; --panel:#193552; --linea:#34567a; --texto:#f2f6fb; --suave:#b4c6d9;
+  --luz:#ffc83d; --coral:#ff8175; --menta:#58d3ab;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--noche);color:var(--texto);min-height:100vh;
+  font:17px/1.5 "Segoe UI Variable Text","Segoe UI",ui-rounded,system-ui,sans-serif}
+h1,h2,.nombre{font-family:"Trebuchet MS","Segoe UI Variable Display",ui-rounded,sans-serif;line-height:1.15;text-wrap:balance}
+main{max-width:620px;margin:0 auto;padding:0 18px 64px}
+h1{font-size:clamp(2rem,9vw,2.9rem);margin:18px 0 8px}
+h2{font-size:1.3rem;margin:0 0 4px}
+p{margin:0 0 14px}
+.suave{color:var(--suave)}
+section{margin-top:36px}
+/* Faroles */
+.cuerda{display:flex;flex-wrap:wrap;justify-content:center;gap:0 10px;min-height:86px;overflow:hidden}
+.farol{width:38px;height:78px;flex:none}
+.farol .cuerpo{fill:var(--c);opacity:.28;transition:opacity .5s}
+.farol .vela{fill:#fff3c4;opacity:0;transition:opacity .5s}
+.farol.on .cuerpo{opacity:1}.farol.on .vela{opacity:1}
+.farol path.hilo{stroke:var(--linea);stroke-width:2}
+/* Controles */
+label{display:block;font-size:.92rem;color:var(--suave);margin-bottom:4px}
+input,textarea,select{width:100%;font:inherit;color:var(--texto);background:var(--noche);border:1px solid #6384a6;border-radius:10px;padding:10px 12px;min-height:46px}
+textarea{resize:vertical}
+:focus-visible{outline:3px solid var(--luz);outline-offset:2px}
+button,.boton{font:inherit;font-weight:600;border-radius:12px;padding:10px 18px;min-height:46px;border:1px solid #6384a6;background:transparent;color:var(--texto);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button:hover,.boton:hover{background:#264a6e}
+.principal{background:var(--luz);color:#2a1d00;border-color:var(--luz)}
+.principal:hover{background:#ffd76d}
+.grande{width:100%;min-height:56px;font-size:1.1rem}
+.peligro{color:var(--coral);border-color:transparent;padding:10px 12px}
+.panel{background:var(--panel);border-radius:16px;padding:18px}
+.campos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.campos .todo{grid-column:1/-1}
+ul{list-style:none;margin:14px 0 0;padding:0}
+li{border-top:1px solid var(--linea);padding:12px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+li .quien{flex:1 1 150px;min-width:0;overflow-wrap:anywhere}
+li small{display:block;color:var(--suave)}
+.acciones{display:flex;gap:8px;flex-wrap:wrap}
+.aviso{border:1px solid var(--luz);border-radius:12px;padding:12px 14px;margin:14px 0}
+#error{color:var(--coral);min-height:1.5em;margin:10px 0}
+.visto{color:var(--menta)}
+/* Revelación */
+.revela{text-align:center;padding-top:24px}
+.nombre{font-size:clamp(2.4rem,13vw,4rem);color:var(--luz);font-weight:700;margin:10px 0 18px;overflow-wrap:anywhere}
+.farolote{width:150px;height:auto;margin:8px auto;display:block}
+.ficha{text-align:left;margin:20px 0}
+dl{margin:0}dt{color:var(--suave);font-size:.92rem}dd{margin:0 0 12px;white-space:pre-wrap;overflow-wrap:anywhere}dd:last-child{margin:0}
+@media(max-width:430px){.campos{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="cuerda" id="cuerda" aria-hidden="true"></div>
+
+  <!-- Preparar -->
+  <div id="v-preparar" hidden>
+    <h1>Amigo secreto</h1>
+    <p class="suave">Anota a la familia, sortea y cada quien descubre a quién le regala. Ni quien organiza se entera.</p>
+
+    <section>
+      <h2>¿Quiénes juegan?</h2>
+      <form id="f-persona" class="panel" style="margin-top:12px">
+        <div class="campos">
+          <div><label for="p-nombre">Nombre</label><input id="p-nombre" maxlength="40" required autocomplete="off"></div>
+          <div><label for="p-tel">WhatsApp (opcional)</label><input id="p-tel" type="tel" maxlength="20" autocomplete="off" placeholder="300 123 4567"></div>
+          <div class="todo"><label for="p-gustos">Qué le gustaría recibir (opcional)</label><input id="p-gustos" maxlength="200" autocomplete="off" placeholder="Talla M, chocolates, libros de cocina"></div>
+        </div>
+        <div class="acciones" style="margin-top:14px">
+          <button class="principal" id="b-persona">Agregar</button>
+          <button type="button" id="b-cancelar" hidden>Cancelar</button>
+        </div>
+      </form>
+      <ul id="l-personas"></ul>
+    </section>
+
+    <section>
+      <h2>Parejas que no se regalan</h2>
+      <p class="suave">Para esposos, o quienes ya se dan regalo entre sí. Puedes dejarlo vacío.</p>
+      <form id="f-veto" class="campos">
+        <div><label for="x-a">Una persona</label><select id="x-a"></select></div>
+        <div><label for="x-b">La otra</label><select id="x-b"></select></div>
+        <div class="todo"><button>Evitar esta pareja</button></div>
+      </form>
+      <ul id="l-vetos"></ul>
+    </section>
+
+    <section>
+      <h2>La entrega</h2>
+      <p class="suave">Esto le aparece a cada persona junto con su amigo secreto.</p>
+      <div class="campos" id="evento">
+        <div><label for="e-fecha">Fecha</label><input id="e-fecha" type="date"></div>
+        <div><label for="e-valor">Valor del regalo</label><input id="e-valor" maxlength="60" placeholder="Entre $50.000 y $80.000"></div>
+        <div class="todo"><label for="e-lugar">Lugar</label><input id="e-lugar" maxlength="100" placeholder="Casa de la abuela, 7 p. m."></div>
+        <div class="todo"><label for="e-nota">Reglas o mensaje</label><textarea id="e-nota" rows="2" maxlength="300"></textarea></div>
+      </div>
+    </section>
+
+    <section>
+      <p id="error" role="alert"></p>
+      <button class="principal grande" id="b-sortear">Sortear</button>
+    </section>
+  </div>
+
+  <!-- Repartir -->
+  <div id="v-repartir" hidden>
+    <h1>¡Listo el sorteo!</h1>
+    <p class="suave" id="conteo"></p>
+    <section>
+      <h2>Si están juntos</h2>
+      <p class="suave">Pasen este celular. Cada quien toca su nombre, mira su amigo secreto y lo oculta.</p>
+      <ul id="l-ver"></ul>
+    </section>
+    <section>
+      <h2>Si están lejos</h2>
+      <p class="suave">Envía a cada persona su enlace privado. Al abrirlo, verás lo mismo que esa persona, así que no lo abras.</p>
+      <p class="aviso" id="sin-web" hidden>Los enlaces se activan cuando la página esté publicada en internet. Ahora la abriste como archivo desde este equipo, así que solo puedes pasar el celular.</p>
+      <ul id="l-enlaces"></ul>
+    </section>
+    <section class="acciones">
+      <button id="b-editar">Cambiar datos y volver a sortear</button>
+      <button id="b-borrar" class="peligro">Borrar todo</button>
+    </section>
+  </div>
+
+  <!-- Revelar -->
+  <div id="v-revelar" class="revela" hidden>
+    <svg class="farolote farol" id="farolote" viewBox="0 0 38 78" style="--c:#ffc83d" aria-hidden="true"></svg>
+    <div id="r-cerrado">
+      <h1 id="r-hola"></h1>
+      <p class="suave">Asegúrate de que nadie más esté mirando la pantalla.</p>
+      <button class="principal grande" id="b-encender">Encender mi farol</button>
+    </div>
+    <div id="r-abierto" hidden>
+      <p class="suave" style="margin-top:14px">Tu amigo secreto es</p>
+      <div class="nombre" id="r-nombre" tabindex="-1"></div>
+      <div class="panel ficha" id="r-panel"><dl id="r-datos"></dl></div>
+    </div>
+    <button id="b-ocultar" style="margin-top:12px"></button>
+  </div>
+
+  <div id="v-malo" hidden>
+    <h1>Este enlace está incompleto</h1>
+    <p class="suave">Pídele a quien organiza que te lo envíe otra vez y ábrelo tocándolo directamente en el mensaje.</p>
+  </div>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const COLORES = ["#ffc83d","#ff6b5e","#4fc3a1","#6fa8ff","#f08bc0"];
+const CLAVE = "amigo-secreto-v1";
+const FAROL = '<path class="hilo" d="M19 0v18"/><path class="cuerpo" d="M11 18h16v6H11zM5 24h28l-6 42H11z"/><ellipse class="vela" cx="19" cy="47" rx="5" ry="10"/>';
+
+/* ---------- Utilidades ---------- */
+function azar(n){ // entero uniforme en [0, n)
+  const lim = Math.floor(2**32 / n) * n, b = new Uint32Array(1);
+  do crypto.getRandomValues(b); while (b[0] >= lim);
+  return b[0] % n;
+}
+function barajar(a){
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--){ const j = azar(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+// Ofusca para que no se lea de un vistazo; no es cifrado fuerte.
+function codificar(obj){
+  const datos = new TextEncoder().encode(JSON.stringify(obj));
+  const sal = azar(256), out = new Uint8Array(datos.length + 1);
+  out[0] = sal;
+  datos.forEach((b, i) => out[i + 1] = b ^ ((sal + i * 31 + 77) & 255));
+  let s = ""; out.forEach(b => s += String.fromCharCode(b));
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function decodificar(t){
+  const s = atob(t.replace(/-/g, "+").replace(/_/g, "/"));
+  const b = Uint8Array.from(s, c => c.charCodeAt(0));
+  return JSON.parse(new TextDecoder("utf-8", {fatal:true}).decode(b.slice(1).map((x, i) => x ^ ((b[0] + i * 31 + 77) & 255))));
+}
+function crear(tag, texto, clase){
+  const e = document.createElement(tag);
+  if (texto != null) e.textContent = texto;
+  if (clase) e.className = clase;
+  return e;
+}
+function boton(texto, fn, etiqueta, clase){
+  const b = crear("button", texto, clase); b.type = "button"; b.onclick = fn;
+  if (etiqueta) b.setAttribute("aria-label", etiqueta);
+  return b;
+}
+function telefono(t){
+  const d = t.replace(/\D/g, "").replace(/^00/, "");
+  return d.length === 10 && d[0] === "3" ? "57" + d : d; // celular colombiano sin indicativo
+}
+
+/* ---------- Sorteo ---------- */
+// Devuelve un arreglo: la persona i le regala a la persona r[i]. null si es imposible.
+function sortear(n, vetado){
+  const base = [...Array(n).keys()];
+  for (let k = 0; k < 2000; k++){
+    const r = barajar(base);
+    if (r.every((j, i) => j !== i && !vetado(i, j))) return r;
+  }
+  // Muchas restricciones: emparejamiento que encuentra solución siempre que exista.
+  const dador = Array(n).fill(-1);
+  const buscar = (i, vistos) => {
+    for (const j of barajar(base)){
+      if (j === i || vetado(i, j) || vistos.has(j)) continue;
+      vistos.add(j);
+      if (dador[j] < 0 || buscar(dador[j], vistos)){ dador[j] = i; return true; }
+    }
+    return false;
+  };
+  for (const i of barajar(base)) if (!buscar(i, new Set())) return null;
+  const r = []; dador.forEach((i, j) => r[i] = j);
+  return r;
+}
+
+/* ---------- Estado ---------- */
+const vacio = () => ({personas: [], vetos: [], evento: {}, sorteo: null, vistos: [], sig: 1});
+let E = vacio(), editando = null, cerrar = null;
+try { E = Object.assign(vacio(), JSON.parse(localStorage.getItem(CLAVE) || "{}")); } catch {}
+function guardar(){ try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch {} }
+const persona = id => E.personas.find(p => p.id === id);
+const esVeto = (a, b) => E.vetos.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+
+/* ---------- Vistas ---------- */
+function ver(v){
+  for (const x of ["preparar","repartir","revelar","malo"]) $("v-" + x).hidden = x !== v;
+  $("cuerda").hidden = v === "revelar" || v === "malo";
+  scrollTo(0, 0);
+}
+function pintarCuerda(){
+  const n = E.sorteo ? E.personas.length : Math.max(E.personas.length, 5);
+  $("cuerda").innerHTML = Array.from({length: n}, (_, i) => {
+    const p = E.personas[i], on = p && (!E.sorteo || E.vistos.includes(p.id));
+    return `<svg class="farol${on ? " on" : ""}" viewBox="0 0 38 78" style="--c:${COLORES[i % 5]}">${FAROL}</svg>`;
+  }).join("");
+}
+
+function pintarPreparar(){
+  pintarCuerda();
+  $("l-personas").replaceChildren(...E.personas.map(p => {
+    const li = crear("li"), q = crear("div", p.nombre, "quien"), ac = crear("div", null, "acciones");
+    const det = [p.tel, p.gustos].filter(Boolean).join(" · ");
+    if (det) q.append(crear("small", det));
+    ac.append(boton("Editar", () => editar(p), "Editar a " + p.nombre),
+      boton("Quitar", () => {
+        E.personas = E.personas.filter(x => x !== p);
+        E.vetos = E.vetos.filter(v => !v.includes(p.id));
+        if (editando === p.id) finEdicion();
+        guardar(); pintarPreparar();
+      }, "Quitar a " + p.nombre, "peligro"));
+    li.append(q, ac); return li;
+  }));
+  for (const id of ["x-a", "x-b"]){
+    const antes = $(id).value;
+    $(id).replaceChildren(new Option("Elige", ""), ...E.personas.map(p => new Option(p.nombre, p.id)));
+    if (persona(+antes)) $(id).value = antes;
+  }
+  $("l-vetos").replaceChildren(...E.vetos.map(v => {
+    const li = crear("li"), t = persona(v[0]).nombre + " y " + persona(v[1]).nombre;
+    li.append(crear("div", t, "quien"), boton("Quitar", () => {
+      E.vetos = E.vetos.filter(x => x !== v); guardar(); pintarPreparar();
+    }, "Quitar la restricción entre " + t, "peligro"));
+    return li;
+  }));
+  $("b-sortear").textContent = E.personas.length ? `Sortear entre ${E.personas.length}` : "Sortear";
+}
+function editar(p){
+  editando = p.id;
+  $("p-nombre").value = p.nombre; $("p-tel").value = p.tel; $("p-gustos").value = p.gustos;
+  $("b-persona").textContent = "Guardar cambios"; $("b-cancelar").hidden = false;
+  $("p-nombre").focus();
+}
+function finEdicion(){
+  editando = null; $("f-persona").reset();
+  $("b-persona").textContent = "Agregar"; $("b-cancelar").hidden = true;
+}
+$("b-cancelar").onclick = finEdicion;
+$("p-nombre").oninput = () => $("p-nombre").setCustomValidity("");
+$("f-persona").onsubmit = ev => {
+  ev.preventDefault();
+  const campo = $("p-nombre"), nombre = campo.value.trim();
+  const igual = s => s.toLocaleLowerCase("es");
+  const problema = !nombre ? "Escribe un nombre."
+    : E.personas.some(p => p.id !== editando && igual(p.nombre) === igual(nombre)) ? "Ya hay alguien con ese nombre. Agrega el apellido o un apodo." : "";
+  if (problema){ campo.setCustomValidity(problema); campo.reportValidity(); return; }
+  const d = {nombre, tel: $("p-tel").value.trim(), gustos: $("p-gustos").value.trim()};
+  if (editando) Object.assign(persona(editando), d); else E.personas.push({id: E.sig++, ...d});
+  finEdicion(); $("error").textContent = ""; guardar(); pintarPreparar(); campo.focus();
+};
+$("f-veto").onsubmit = ev => {
+  ev.preventDefault();
+  const a = +$("x-a").value, b = +$("x-b").value;
+  if (!a || !b || a === b){ $("x-b").setCustomValidity("Elige dos personas distintas."); $("x-b").reportValidity(); $("x-b").setCustomValidity(""); return; }
+  if (!esVeto(a, b)) E.vetos.push([a, b]);
+  $("f-veto").reset(); guardar(); pintarPreparar();
+};
+for (const k of ["fecha","valor","lugar","nota"]){
+  $("e-" + k).value = E.evento[k] || "";
+  $("e-" + k).oninput = ev => { E.evento[k] = ev.target.value; guardar(); };
+}
+$("b-sortear").onclick = () => {
+  const P = E.personas;
+  if (P.length < 3){ $("error").textContent = "Se necesitan al menos 3 personas para que haya secreto."; return; }
+  const r = sortear(P.length, (i, j) => esVeto(P[i].id, P[j].id));
+  if (!r){ $("error").textContent = "Con esas parejas evitadas no hay sorteo posible. Quita alguna e intenta de nuevo."; return; }
+  $("error").textContent = "";
+  E.sorteo = codificar(r.map((j, i) => [P[i].id, P[j].id]));
+  E.vistos = []; finEdicion(); guardar(); pintarRepartir(); ver("repartir");
+};
+
+function paquete(p){
+  const a = persona(decodificar(E.sorteo).find(x => x[0] === p.id)[1]);
+  return {d: p.nombre, p: a.nombre, g: a.gustos, e: E.evento};
+}
+const enlace = p => location.href.split("#")[0] + "#s=" + codificar(paquete(p));
+
+function pintarRepartir(){
+  pintarCuerda();
+  const n = E.personas.length, v = E.vistos.length;
+  $("conteo").textContent = v === n ? "Todos ya vieron su amigo secreto en este celular."
+    : v ? `${v} de ${n} ya vieron su amigo secreto en este celular.` : `${n} personas tienen su amigo secreto asignado.`;
+  $("l-ver").replaceChildren(...E.personas.map(p => {
+    const li = crear("li"), q = crear("div", p.nombre, "quien"), visto = E.vistos.includes(p.id);
+    if (visto) q.append(crear("small", "Ya lo vio", "visto"));
+    li.append(q, boton(visto ? "Ver otra vez" : "Soy yo", () => {
+      if (visto && !confirm(`${p.nombre} ya vio su amigo secreto. ¿Eres ${p.nombre} y quieres verlo otra vez?`)) return;
+      revelar(paquete(p), () => { pintarRepartir(); ver("repartir"); }, () => {
+        if (!E.vistos.includes(p.id)) E.vistos.push(p.id);
+        guardar();
+      });
+    }, `${visto ? "Ver otra vez" : "Soy yo"}: ${p.nombre}`));
+    return li;
+  }));
+  const web = /^https?:$/.test(location.protocol);
+  $("sin-web").hidden = web;
+  $("l-enlaces").replaceChildren(...(!web ? [] : E.personas.map(p => {
+    const li = crear("li"), ac = crear("div", null, "acciones"), wa = crear("a", "WhatsApp", "boton");
+    const url = enlace(p);
+    wa.href = `https://wa.me/${telefono(p.tel)}?text=` + encodeURIComponent(`Hola, ${p.nombre}. Ya sorteamos el amigo secreto. Abre este enlace a solas para ver quién te tocó, y no lo reenvíes:\n${url}`);
+    wa.target = "_blank"; wa.rel = "noopener noreferrer";
+    wa.setAttribute("aria-label", "Enviar por WhatsApp a " + p.nombre);
+    const c = boton("Copiar enlace", async () => {
+      try { await navigator.clipboard.writeText(url); c.textContent = "Copiado"; setTimeout(() => c.textContent = "Copiar enlace", 1800); }
+      catch { prompt("Copia este enlace:", url); }
+    }, "Copiar el enlace de " + p.nombre);
+    ac.append(wa, c); li.append(crear("div", p.nombre, "quien"), ac); return li;
+  })));
+}
+$("b-editar").onclick = () => {
+  if (!confirm("El sorteo actual se anula. Los enlaces que ya enviaste seguirán mostrando el resultado viejo, así que tendrás que avisar y enviar los nuevos. ¿Continuar?")) return;
+  E.sorteo = null; E.vistos = []; guardar(); pintarPreparar(); ver("preparar");
+};
+$("b-borrar").onclick = () => {
+  if (!confirm("Se borran los participantes, la entrega y el sorteo de este equipo. ¿Continuar?")) return;
+  E = vacio(); guardar();
+  for (const k of ["fecha","valor","lugar","nota"]) $("e-" + k).value = "";
+  pintarPreparar(); ver("preparar");
+};
+
+function revelar(d, alCerrar, alVer){
+  const cerrado = () => {
+    $("r-cerrado").hidden = false; $("r-abierto").hidden = true;
+    $("farolote").classList.remove("on");
+    $("r-nombre").textContent = ""; $("r-datos").replaceChildren();
+    $("b-ocultar").textContent = "Volver"; $("b-ocultar").hidden = !alCerrar;
+  };
+  cerrado();
+  $("r-hola").textContent = "Hola, " + d.d;
+  $("b-encender").onclick = () => {
+    $("r-nombre").textContent = d.p;
+    const e = d.e || {};
+    let fecha = "";
+    if (e.fecha){ const f = new Date(e.fecha + "T12:00"); if (!isNaN(f)) fecha = f.toLocaleDateString("es-CO", {weekday:"long", day:"numeric", month:"long"}); }
+    const filas = [["Le gustaría recibir", d.g], ["Fecha de entrega", fecha], ["Lugar", e.lugar], ["Valor del regalo", e.valor], ["Reglas o mensaje", e.nota]].filter(f => f[1]);
+    $("r-datos").replaceChildren(...filas.flatMap(f => [crear("dt", f[0]), crear("dd", f[1])]));
+    $("r-panel").hidden = !filas.length;
+    $("r-cerrado").hidden = true; $("r-abierto").hidden = false;
+    $("farolote").classList.add("on");
+    $("b-ocultar").textContent = alCerrar ? "Ocultar y pasar el celular" : "Ocultar"; $("b-ocultar").hidden = false;
+    $("r-nombre").focus();
+    if (alVer) alVer();
+  };
+  $("b-ocultar").onclick = () => { cerrado(); if (alCerrar) alCerrar(); };
+  ver("revelar");
+}
+
+/* ---------- Inicio ---------- */
+function iniciar(){
+  $("farolote").innerHTML = FAROL;
+  if (location.hash.startsWith("#s=")){
+    try {
+      const d = decodificar(location.hash.slice(3));
+      if (typeof d.d !== "string" || typeof d.p !== "string") throw 0;
+      revelar(d, null, null);
+    } catch { ver("malo"); }
+    return;
+  }
+  pintarPreparar();
+  if (E.sorteo){ pintarRepartir(); ver("repartir"); } else ver("preparar");
+}
+addEventListener("hashchange", iniciar);
+iniciar();
+</script>
+</body>
+</html>
